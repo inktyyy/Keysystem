@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>inktyyy — key</title>
+<style>
+  :root{
+    --bg:#0b0b0c;
+    --win:#141416;
+    --win-2:#18181b;
+    --panel:#1c1c20;
+    --panel-2:#222227;
+    --line:#2c2c33;
+    --dash:#3b3b44;
+    --ink:#ececf1;
+    --muted:#8f8f9a;
+    --dim:#5d5d68;
+    --ok:#a6e8b8;
+    --err:#ff9d9d;
+    --r:18px;
+    --sans:ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(135deg,rgba(255,255,255,.028) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.028) 75%),
+      linear-gradient(135deg,rgba(255,255,255,.028) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.028) 75%);
+    background-size:26px 26px;
+    background-position:0 0,13px 13px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px 14px;
+  }
+
+  .window{
+    width:100%;
+    max-width:410px;
+    background:var(--win);
+    border:2px solid var(--line);
+    border-radius:var(--r);
+    overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.7);
+  }
+
+  /* top bar */
+  .titlebar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;
+    padding:10px 14px;
+    background:#101012;
+    border-bottom:2px solid var(--line);
+    font-size:11.5px;
+    color:var(--muted);
+  }
+  .titlebar .left{display:flex;align-items:center;gap:7px;color:var(--ink)}
+  .titlebar .mark{
+    width:16px;height:16px;border-radius:50%;
+    border:2px dotted var(--dash);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:9px;color:var(--muted);
+  }
+  .titlebar .right{display:flex;align-items:center;gap:10px;font-size:11px}
+  .titlebar .icons{display:flex;gap:7px;opacity:.75;font-size:10px}
+
+  /* top welcome strip */
+  .top{
+    padding:12px;
+    background:var(--win-2);
+    border-bottom:2px solid var(--line);
+  }
+  .welcome{
+    border:2px dashed var(--dash);
+    border-radius:16px;
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    background:rgba(255,255,255,.015);
+  }
+  .avatar{
+    width:44px;height:44px;flex:0 0 44px;
+    border-radius:14px;
+    border:2px solid var(--dash);
+    background:#101013;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    color:var(--muted);
+  }
+  .bubble{
+    flex:1;
+    border:2px solid var(--line);
+    border-radius:14px;
+    background:var(--panel);
+    padding:8px 12px;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.35;
+  }
+  .bubble b{color:var(--ink);font-weight:600}
+
+  /* main */
+  .main{padding:14px}
+
+  .pill-head{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    border:2px dashed var(--dash);
+    border-radius:999px;
+    padding:8px 14px;
+    background:var(--panel);
+    font-size:12px;
+    color:var(--ink);
+    letter-spacing:.02em;
+    margin-bottom:12px;
+  }
+  .pill-head small{color:var(--dim);font-size:10px;font-family:var(--mono)}
+
+  .card{
+    border:2px dotted var(--dash);
+    border-radius:16px;
+    padding:14px;
+    background:var(--panel);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .status{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.4;
+    min-height:20px;
+  }
+  .status.ok{color:var(--ok)}
+  .status.err{color:var(--err)}
+
+  .spinner{
+    width:14px;height:14px;flex:0 0 14px;
+    border:2px solid rgba(255,255,255,.14);
+    border-top-color:var(--ink);
+    border-radius:50%;
+    animation:spin .75s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .key-box{
+    display:none;
+    border:2px solid var(--line);
+    border-radius:12px;
+    background:#0e0e10;
+    padding:11px 12px;
+  }
+  .key-label{
+    font-family:var(--mono);
+    font-size:9.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--dim);
+    margin-bottom:5px;
+  }
+  .key-text{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink);
+    word-break:break-all;
+    line-height:1.45;
+    user-select:all;
+  }
+  .key-sub{
+    margin-top:6px;
+    font-family:var(--mono);
+    font-size:9.5px;
+    color:var(--dim);
+  }
+
+  .copy-btn{
+    width:100%;
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:11px 14px;
+    background:var(--ink);
+    color:#0c0c0d;
+    font-family:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:opacity .15s,transform .1s;
+  }
+  .copy-btn:hover{opacity:.9}
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-btn:disabled{opacity:.3;cursor:not-allowed}
+
+  .note{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:12px;
+    border:2px dashed var(--dash);
+    border-radius:14px;
+    padding:8px 11px;
+    background:var(--win-2);
+    font-size:10.5px;
+    color:var(--muted);
+  }
+  .note b{
+    font-size:10px;
+    border:1.5px solid var(--line);
+    border-radius:999px;
+    padding:3px 8px;
+    color:var(--ink);
+    font-weight:600;
+    flex:0 0 auto;
+  }
+
+  /* bottom icon row */
+  .bottom{
+    border-top:2px solid var(--line);
+    padding:10px 12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    background:#101013;
+  }
+  .icon-btn, .icon-static{
+    width:34px;height:34px;
+    border-radius:10px;
+    border:2px solid var(--line);
+    background:var(--panel);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;
+    color:var(--ink);
+    text-decoration:none;
+  }
+  .icon-btn:hover{border-color:var(--dash);background:var(--panel-2)}
+  .icon-static{opacity:.35;font-size:11px}
+
+  .foot{
+    text-align:center;
+    padding:9px 10px 12px;
+    font-size:9.5px;
+    color:var(--dim);
+    font-family:var(--mono);
+  }
+
+  @media (max-width:420px){
+    .titlebar .icons{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="left">
+      <span class="mark">✦</span>
+      <span>by inktyyy</span>
+    </div>
+    <div class="right">
+      <span class="icons">▷ ⏻ ✉</span>
+      <span id="clock">--:--</span>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="welcome">
+      <div class="avatar">✦</div>
+      <div class="bubble">
+        <b>work.ink check</b> — this token link is verified once.
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="pill-head">
+      = key redeem = <small id="pillSub">checking</small>
+    </div>
+
+    <div class="card">
+      <div class="status" id="status">
+        <div class="spinner" id="spinner"></div>
+        <span id="statusText">checking work.ink…</span>
+      </div>
+
+      <div class="key-box" id="keyBox">
+        <div class="key-label">license key</div>
+        <div class="key-text" id="keyText">—</div>
+        <div class="key-sub" id="keySub"></div>
+      </div>
+
+      <button class="copy-btn" id="copyBtn" disabled onclick="copyKey()">copy key</button>
+    </div>
+
+    <div class="note">
+      <b>note:</b>
+      <span>keep this key private please dont be dumb ):<</span>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <a class="icon-btn" href="https://work.ink/35AX/tsb-script-op-auto-fish" title="work.ink">↗</a>
+    <button class="icon-btn" id="copyIcon" onclick="copyKey()" title="copy key">⧉</button>
+    <span class="icon-static">♡</span>
+    <span class="icon-static">✦</span>
+  </div>
+
+  <div class="foot">( token link required )</div>
+</div>
+
+<script>
+  const API = "https://key-system.inktylol.workers.dev";
+  const params = new URLSearchParams(location.search);
+  const token = params.get("token");
+
+  const statusEl = document.getElementById("status");
+  const statusText = document.getElementById("statusText");
+  const spinner = document.getElementById("spinner");
+  const keyBox = document.getElementById("keyBox");
+  const keyText = document.getElementById("keyText");
+  const keySub = document.getElementById("keySub");
+  const copyBtn = document.getElementById("copyBtn");
+  const copyIcon = document.getElementById("copyIcon");
+  const pillSub = document.getElementById("pillSub");
+
+  let issuedKey = null;
+
+  function fail(message) {
+    spinner.style.display = "none";
+    statusEl.className = "status err";
+    statusText.textContent = message;
+    pillSub.textContent = "failed";
+    copyBtn.disabled = true;
+    copyIcon.disabled = true;
+  }
+
+  function ok(message) {
+    spinner.style.display = "none";
+    statusEl.className = "status ok";
+    statusText.textContent = message;
+    pillSub.textContent = "ready";
+  }
+
+  if (!token) {
+    fail("missing token — open from work.ink");
+  } else {
+    fetch(API + "/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token, hours: 24 })
+    })
+    .then(r => r.text().then(t => ({ ok: r.ok, status: r.status, t })))
+    .then(({ ok: success, status, t }) => {
+      if (!success) {
+        if (status === 403 && /already used/i.test(t)) {
+          fail("token already used — redo work.ink");
+        } else if (status === 403) {
+          fail("token invalid/expired — redo work.ink");
+        } else {
+          fail("server error (" + status + ")");
+        }
+        return;
+      }
+
+      let data;
+      try { data = JSON.parse(t); } catch (e) {
+        fail("bad response from server");
+        return;
+      }
+
+      issuedKey = data.key;
+      keyText.textContent = data.key;
+      keySub.textContent = data.expires_at
+        ? "expires " + new Date(data.expires_at * 1000).toLocaleString()
+        : "";
+
+      keyBox.style.display = "block";
+      copyBtn.disabled = false;
+      copyIcon.disabled = false;
+      ok("work.ink verified — key ready");
+    })
+    .catch(err => {
+      fail("network error — check connection");
+    });
+  }
+
+  function copyKey() {
+    if (!issuedKey) return;
+
+    const done = () => {
+      copyBtn.textContent = "copied ✓";
+      copyBtn.disabled = true;
+      setTimeout(() => {
+        copyBtn.textContent = "copy key";
+        copyBtn.disabled = false;
+      }, 1400);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(issuedKey).then(done).catch(() => fallbackCopy(done));
+    } else {
+      fallbackCopy(done);
+    }
+  }
+
+  function fallbackCopy(done) {
+    const ta = document.createElement("textarea");
+    ta.value = issuedKey;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function updateClock() {
+    const d = new Date();
+    let h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "pm" : "am";
+    h = h % 12 || 12;
+    document.getElementById("clock").textContent = h + ":" + m + " " + ampm;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+</script>
+</body>
+</html>
